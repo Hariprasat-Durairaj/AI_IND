@@ -5,3 +5,5 @@ india_trader.db
 data/nifty500.csv
 .env
 node_modules/
+.wrangler/
+.dev.vars

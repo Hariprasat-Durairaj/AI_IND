@@ -5,39 +5,41 @@ Cloud-deployable NSE research and paper-trading MVP inspired by the modular work
 ## Current features
 - NIFTY 500 constituent CSV loader (official Nifty Indices CSV URL) with local CSV caching.
 - Intraday (5-minute) and swing (daily) technical scanner: EMA 9/21, RSI 14, ATR, relative volume, 20-bar breakout, ranked setup score.
-- Candlestick chart and quote history through yfinance.
+- Candlestick chart: daily from NSE, intraday from Yahoo Finance.
 - Position sizing with ₹500 default capital, 2% hard maximum risk (₹10), whole-share constraints and estimated India transaction charges.
-- Risk-guarded, long-only paper trade journal stored in SQLite; no broker integration and no order placement.
+- Risk-guarded, long-only paper trade journal stored in Cloudflare D1; no broker integration and no order placement.
 - Daily EMA 9/21 historical backtest.
 - HTTP Basic authentication for the web UI and API.
-- Docker deployment and Render blueprint.
+- Runs as a Cloudflare Worker (TypeScript) with static assets and D1. No containers.
 
 ## Run locally
-Requires Python 3.11+.
+Requires Node 22.18+.
 
 ```bash
-python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+npm install
+printf 'APP_USERNAME=trader\nAPP_PASSWORD=pick-a-password\n' > .dev.vars
+npm run dev
+npm test && npm run typecheck
 ```
-Open http://127.0.0.1:8000. API docs: http://127.0.0.1:8000/docs.
 
-## Cloud deploy (Render)
-1. Push this folder to a new GitHub repository.
-2. In Render, choose **New > Blueprint**, connect the repository and apply `render.yaml`.
-3. Set the `APP_USERNAME` and `APP_PASSWORD` environment variables in Render (use a unique strong password). The app is protected by HTTP Basic authentication.
-4. Keep the persistent disk enabled: SQLite paper-trade data is stored at `/var/data/india_trader.db`.
-5. After deployment, open the generated `https://...onrender.com` URL and sign in.
+## Deploy
+```bash
+npx wrangler secret put APP_USERNAME
+npx wrangler secret put APP_PASSWORD
+npx wrangler deploy
+```
+Every page and API call needs HTTP Basic login. The Worker refuses all requests until both secrets are set. The D1 database in `wrangler.jsonc` belongs to one Cloudflare account; on another account, run `npx wrangler d1 create ai-ind-db` and replace `database_id`.
 
-Local default credentials are `trader` / `change-me-now`; change them before exposing the app to any network. The app can also be deployed to any Docker-compatible host. Ensure persistent storage is mounted and set `DATABASE_PATH` to that mount.
+The Workers free plan limits outbound requests and CPU per call, so `/api/scan` returns 20 symbols per call with a `next_offset`; the web page follows it automatically.
 
 ## NIFTY 500 data
-The app fetches `https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv` and caches it at `data/nifty500.csv`. If the host cannot reach this endpoint, download the official constituent CSV and place it at `data/nifty500.csv` (must contain a `Symbol` column). A full 500-symbol scan is slow and subject to data-provider rate limits; start with 20–50 symbols.
+The Worker fetches the official constituent CSV from Nifty Indices (falling back to the NSE archive) and caches it in D1 for a day. If neither is reachable, the last real list is used and labelled with its date; with no cached list the scan reports an error. No symbols or prices are ever made up.
 
-## Market data limitations
-Yahoo Finance/yfinance is an unofficial, best-effort data source, not an NSE-authorized real-time feed. Intraday data can be delayed, incomplete, unavailable for some symbols, or rate-limited. Historical data availability depends on interval. For reliable live data, integrate a licensed Indian broker/data vendor (e.g. a broker API with explicit market-data entitlement) server-side. Do not put API keys in browser code.
+## Market data
+- **Daily** (chart, swing scan, backtest, ETF ranking): NSE's public MCP servers at `mcp.nseindia.in` — bhavcopy history, corporate actions, index history and the live quote (1–3 minute delay). Prices are adjusted here for splits and bonuses, not dividends or demergers (the app warns when a series crosses a demerger). Only share rows are used, so a few sessions can be missing. History starts around late 2021.
+- **Intraday** (5 and 30 minute): the unofficial Yahoo Finance chart feed, because NSE's feeds have no intraday candles.
+
+Neither is a real-time trading feed. When a source fails, the app says so; it does not substitute another source or made-up values.
 
 ## Risk and costs
 The app enforces the lesser of (a) ₹10 gross risk by default and (b) available cash, and rejects a paper trade if quantity is zero or constraints are exceeded. The displayed Indian transaction charges are illustrative estimates, not authoritative broker quotes. Brokerage, STT, exchange charges, SEBI fees, GST, stamp duty and other applicable levies vary by broker, product and current regulation. Verify current rates and the broker contract note. The cost estimate is not a guarantee of maximum realized loss; gaps and slippage can exceed stops.
