@@ -143,8 +143,11 @@ def scan_one(symbol, style='swing'):
 
 
 def etf_tracking_deviation(etf_symbol: str, index_ticker: str, period='3mo', window=10):
-    etf_df = fetch_history(etf_symbol, period, '1d')
-    idx_df = yf.Ticker(index_ticker).history(period=period, interval='1d', auto_adjust=False)
+    try:
+        etf_df = fetch_history(etf_symbol, period, '1d')
+        idx_df = yf.Ticker(index_ticker).history(period=period, interval='1d', auto_adjust=False)
+    except Exception:
+        return None
     if etf_df.empty or idx_df is None or idx_df.empty:
         return None
     idx_df = idx_df.rename(columns={c: c.lower().replace(' ', '_') for c in idx_df.columns})
