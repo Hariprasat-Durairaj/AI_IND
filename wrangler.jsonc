@@ -18,6 +18,12 @@
     }
   ],
   "observability": { "enabled": true },
+  // Branch previews get their own empty database so they never touch the real trade journal.
+  "previews": {
+    "d1_databases": [
+      { "binding": "DB", "database_name": "ai-ind-preview-db", "database_id": "0ffa9d30-5511-4e12-a6fb-c305da69c329" }
+    ]
+  },
   // v1 created the old container class; v2 removes it. Both entries must stay.
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["AppContainer"] },
