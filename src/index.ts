@@ -1,5 +1,6 @@
 import { analyse, backtest, trackingDeviation, type ScanRow, type Style } from "./analysis.ts";
 import { isAuthorized } from "./auth.ts";
+import { buildStep, readForecast } from "./forecast-store.ts";
 import { NSE_SOURCE, dailyHistory, indexHistory } from "./nse.ts";
 import { COSTS, InputError, computePlan, parsePlan, positive } from "./plan.ts";
 import { round } from "./round.ts";
@@ -265,6 +266,10 @@ async function route(request: Request, env: Env): Promise<unknown> {
       if (req.stop >= req.entry) throw new HttpError(400, "For a long-only BUY plan, stop must be below entry");
       return computePlan(req);
     }
+    case "GET /api/forecast":
+      return readForecast(env.DB);
+    case "POST /api/forecast/build":
+      return buildStep(env.DB);
     case "GET /api/trades":
       return { trades: await listTrades(env.DB), as_of: now() };
     case "POST /api/trades":
@@ -320,5 +325,10 @@ export default {
       console.error(e);
       return Response.json({ detail: "Internal server error" }, { status: 500 });
     }
+  },
+  // Each evening run adds a few more stocks until the day's forecast is complete (see wrangler.jsonc).
+  async scheduled(_event, env): Promise<void> {
+    const step = await buildStep(env.DB);
+    if (step.failures.length) console.warn(`forecast ${step.date}: ${step.failures.join("; ")}`);
   },
 } satisfies ExportedHandler<Env>;

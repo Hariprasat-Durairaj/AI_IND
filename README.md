@@ -35,6 +35,9 @@ The Workers free plan limits outbound requests and CPU per call, so `/api/scan` 
 ## NIFTY 500 data
 The Worker fetches the official constituent CSV from Nifty Indices (falling back to the NSE archive) and caches it in D1 for a day. If neither is reachable, the last real list is used and labelled with its date; with no cached list the scan reports an error. No symbols or prices are ever made up.
 
+## Top gainer forecast
+Ranks the NIFTY 500 for the next session and shows how such picks have done. The ranking is mostly volatility, so it finds big movers in both directions: on 2026 data its picks fell into the worst tenth of stocks more often than the best tenth and lost money on average. A cron trigger builds each day's forecast in small batches; the page can also build it on demand. Rebuild the historical record with `node scripts/forecast-record.ts <folder of NSE downloads>`.
+
 ## Market data
 - **Daily** (chart, swing scan, backtest, ETF ranking): NSE's public MCP servers at `mcp.nseindia.in` — bhavcopy history, corporate actions, index history and the live quote (1–3 minute delay). Prices are adjusted here for splits and bonuses, not dividends or demergers (the app warns when a series crosses a demerger). Only share rows are used, so a few sessions can be missing. History starts around late 2021.
 - **Intraday** (5 and 30 minute): the unofficial Yahoo Finance chart feed, because NSE's feeds have no intraday candles.

@@ -18,6 +18,8 @@
     }
   ],
   "observability": { "enabled": true },
+  // Builds the day's forecast after NSE publishes: every 3 minutes, 18:30-00:30 IST on weekdays.
+  "triggers": { "crons": ["*/3 13-18 * * MON-FRI"] },
   // Branch previews get their own empty database so they never touch the real trade journal.
   "previews": {
     "d1_databases": [
