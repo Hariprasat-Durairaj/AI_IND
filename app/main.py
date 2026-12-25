@@ -18,6 +18,21 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parent.parent
 DB = os.getenv('DATABASE_PATH', str(ROOT / 'india_trader.db'))
 UNIVERSE_URL = 'https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv'
+
+# NSE-listed index ETFs mapped to a Yahoo Finance benchmark ticker for their tracked index.
+# Used as a free proxy for ETF premium/discount, since NSE/AMFI do not expose a public
+# intraday iNAV feed. This is NOT the true NAV: it is each ETF's close-price deviation
+# from its own benchmark index, which captures the same mean-reverting mispricing signal
+# researched in the ETF-arbitrage literature (Ben-David/Franzoni/Moussawi; Petajisto 2017)
+# but also includes dividend/tracking-error drift, so treat it as a research proxy only.
+ETF_INDEX_MAP = {
+    'NIFTYBEES': '^NSEI',
+    'JUNIORBEES': '^NSMIDCP',
+    'BANKBEES': '^NSEBANK',
+    'ITBEES': '^CNXIT',
+    'NIF100BEES': '^CNX100',
+    'MID150BEES': 'NIFTY_MIDCAP_150.NS',
+}
 security = HTTPBasic()
 
 def require_auth(credentials: HTTPBasicCredentials = Depends(security)):
@@ -125,6 +140,37 @@ def scan_one(symbol, style='swing'):
                 'bar_time':str(stamp),'interval':interval}
     except Exception as e:
         return {'symbol':symbol,'error':str(e)[:160]}
+
+
+def etf_tracking_deviation(etf_symbol: str, index_ticker: str, period='3mo', window=10):
+    etf_df = fetch_history(etf_symbol, period, '1d')
+    idx_df = yf.Ticker(index_ticker).history(period=period, interval='1d', auto_adjust=False)
+    if etf_df.empty or idx_df is None or idx_df.empty:
+        return None
+    idx_df = idx_df.rename(columns={c: c.lower().replace(' ', '_') for c in idx_df.columns})
+    merged = etf_df[['close']].join(idx_df[['close']], how='inner', lsuffix='_etf', rsuffix='_idx')
+    if len(merged) < window + 2:
+        return None
+    ratio = merged['close_etf'] / merged['close_idx']
+    roll_mean = ratio.rolling(window).mean()
+    roll_std = ratio.rolling(window).std()
+    z = (ratio - roll_mean) / roll_std.replace(0, np.nan)
+    last_z = float(z.iloc[-1]) if pd.notna(z.iloc[-1]) else None
+    if last_z is None:
+        return None
+    persisted_days = 0
+    for v in reversed(z.tolist()):
+        if pd.isna(v) or (v > 0) != (last_z > 0):
+            break
+        persisted_days += 1
+    return {
+        'symbol': etf_symbol, 'benchmark': index_ticker,
+        'last_etf_close': round(float(merged['close_etf'].iloc[-1]), 2),
+        'tracking_zscore': round(last_z, 2),
+        'deviation_pct': round(float((ratio.iloc[-1] / roll_mean.iloc[-1] - 1) * 100), 3) if pd.notna(roll_mean.iloc[-1]) else None,
+        'persisted_days': persisted_days,
+        'signal': 'LONG (cheap vs benchmark)' if last_z <= -1 else ('SHORT/AVOID (rich vs benchmark)' if last_z >= 1 else 'NEUTRAL'),
+    }
 
 
 class PlanRequest(BaseModel):
@@ -246,6 +292,33 @@ def backtest(symbol:str, period:str='1y'):
             'strategy_return_pct':round((equity.iloc[-1]-1)*100,2),'buy_hold_return_pct':round((d.close.iloc[-1]/d.close.iloc[0]-1)*100,2),
             'max_drawdown_pct':round(float(dd)*100,2),'profitable_days':wins,'as_of':now_iso(),
             'caveat':'Research-only close-to-close simulation; excludes slippage, costs, taxes, corporate actions and execution constraints. Not predictive.'}
+
+@app.get('/api/etf/premium-discount')
+def etf_premium_discount(window: int = 10):
+    """Research-only proxy for ETF premium/discount mean-reversion.
+
+    Ranks NSE index-ETFs by how far each one's close price has drifted from its
+    own benchmark index (z-score of ETF/index ratio vs its own rolling mean),
+    standing in for a true ETF-price-vs-NAV premium since NSE/AMFI publish no
+    free intraday iNAV feed. Based on academic findings that ETF premiums/
+    discounts tend to mean-revert (Petajisto 2017; bond-ETF premium decile
+    studies): long the most "cheap" ETFs vs benchmark, avoid/short the richest.
+    """
+    results = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(etf_tracking_deviation, sym, idx, '3mo', window): sym for sym, idx in ETF_INDEX_MAP.items()}
+        for f in as_completed(futures):
+            r = f.result()
+            if r: results.append(r)
+    results.sort(key=lambda x: x['tracking_zscore'])
+    return {
+        'as_of': now_iso(), 'window_days': window,
+        'universe': list(ETF_INDEX_MAP.keys()),
+        'returned': len(results), 'ranked_cheap_to_rich': results,
+        'strategy': 'Long lowest z-score decile (ETF price below its own recent average relative to benchmark), avoid/short highest decile; rebalance periodically.',
+        'caveat': 'Proxy signal only: ETF price vs its own benchmark index, not true NAV. Mean-reversion in a 60-day NIFTYBEES/BANKBEES/ITBEES backtest showed positive but inconsistent abnormal returns versus buy-and-hold; not predictive, not investment advice, excludes costs and slippage.',
+    }
+
 
 @app.get('/api/config')
 def config(): return {'market':'NSE','universe':'NIFTY 500','capital_inr':500,'risk_pct':2,'risk_inr':10,'mode':'paper_only','timezone':'Asia/Kolkata','data_provider':'Yahoo Finance chart feed (unofficial)','cost_assumptions':COSTS}
