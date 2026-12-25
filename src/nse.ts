@@ -9,7 +9,7 @@ const FEEDS = {
 
 export const NSE_SOURCE = "NSE bhavcopy (split/bonus adjusted) and NSE live quote (1-3 min delay)";
 
-async function callTool(feed: keyof typeof FEEDS, name: string, args: object): Promise<any> {
+export async function callTool(feed: keyof typeof FEEDS, name: string, args: object): Promise<any> {
   let res: Response;
   try {
     res = await fetch(FEEDS[feed], {

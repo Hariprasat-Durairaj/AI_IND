@@ -1,0 +1,102 @@
+{
+ "from": "2026-01-01",
+ "to": "2026-12-23",
+ "sessions": 240,
+ "picks": 2400,
+ "in_top10_pct": 7.5,
+ "chance_top10_pct": 2.03,
+ "in_top_tenth_pct": 20.04,
+ "in_bottom_tenth_pct": 26.17,
+ "rose_pct": 45.54,
+ "rose_all_pct": 47.61,
+ "avg_return_pct": -0.135,
+ "avg_return_all_pct": 0.025,
+ "avg_open_to_close_pct": -0.319,
+ "avg_open_to_close_all_pct": -0.081,
+ "months": [
+  {
+   "month": "2026-01",
+   "sessions": 20,
+   "in_top_tenth_pct": 24,
+   "in_bottom_tenth_pct": 23,
+   "avg_return_pct": -0.283
+  },
+  {
+   "month": "2026-02",
+   "sessions": 20,
+   "in_top_tenth_pct": 22.5,
+   "in_bottom_tenth_pct": 25,
+   "avg_return_pct": 0.158
+  },
+  {
+   "month": "2026-03",
+   "sessions": 19,
+   "in_top_tenth_pct": 21.58,
+   "in_bottom_tenth_pct": 27.89,
+   "avg_return_pct": -0.426
+  },
+  {
+   "month": "2026-04",
+   "sessions": 20,
+   "in_top_tenth_pct": 21.5,
+   "in_bottom_tenth_pct": 20.5,
+   "avg_return_pct": 1.203
+  },
+  {
+   "month": "2026-05",
+   "sessions": 19,
+   "in_top_tenth_pct": 15.26,
+   "in_bottom_tenth_pct": 28.42,
+   "avg_return_pct": -0.632
+  },
+  {
+   "month": "2026-06",
+   "sessions": 21,
+   "in_top_tenth_pct": 22.38,
+   "in_bottom_tenth_pct": 24.29,
+   "avg_return_pct": 0.059
+  },
+  {
+   "month": "2026-07",
+   "sessions": 23,
+   "in_top_tenth_pct": 21.74,
+   "in_bottom_tenth_pct": 31.74,
+   "avg_return_pct": -0.185
+  },
+  {
+   "month": "2026-08",
+   "sessions": 21,
+   "in_top_tenth_pct": 18.57,
+   "in_bottom_tenth_pct": 28.1,
+   "avg_return_pct": -0.263
+  },
+  {
+   "month": "2026-09",
+   "sessions": 21,
+   "in_top_tenth_pct": 18.57,
+   "in_bottom_tenth_pct": 28.1,
+   "avg_return_pct": -0.526
+  },
+  {
+   "month": "2026-10",
+   "sessions": 20,
+   "in_top_tenth_pct": 19,
+   "in_bottom_tenth_pct": 26.5,
+   "avg_return_pct": -0.44
+  },
+  {
+   "month": "2026-11",
+   "sessions": 19,
+   "in_top_tenth_pct": 15.26,
+   "in_bottom_tenth_pct": 25.26,
+   "avg_return_pct": -0.235
+  },
+  {
+   "month": "2026-12",
+   "sessions": 17,
+   "in_top_tenth_pct": 19.41,
+   "in_bottom_tenth_pct": 24.12,
+   "avg_return_pct": -0.061
+  }
+ ]
+}
