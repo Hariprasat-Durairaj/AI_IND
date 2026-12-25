@@ -57,3 +57,9 @@ test("constituent CSV handles quoted commas", () => {
   const rows = Array.from({ length: 400 }, (_, i) => `"Co, ${i}",X,S${i}`);
   assert.equal(parseSymbols(["Company Name,Industry,Symbol", ...rows].join("\r\n")).length, 400);
 });
+
+test("the zero-volume closing tick is not treated as an intraday bar", () => {
+  const t = 1798106400; // 15:30 IST
+  const data = chart([t - 300, t], { open: [10, 11], high: [11, 11], low: [9, 11], close: [11, 11], volume: [100, 0] });
+  assert.equal(parseChart(data, "5m").length, 1);
+});
