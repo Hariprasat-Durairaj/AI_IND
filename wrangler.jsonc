@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-ind",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "containers": [
+    {
+      "class_name": "AppContainer",
+      "image": "./Dockerfile",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "class_name": "AppContainer", "name": "APP_CONTAINER" }
+    ]
+  },
+  "migrations": [
+    { "new_sqlite_classes": ["AppContainer"], "tag": "v1" }
+  ]
+}
