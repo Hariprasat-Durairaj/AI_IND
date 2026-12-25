@@ -1,21 +1,26 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-ind",
-  "main": "src/index.js",
+  "main": "src/index.ts",
   "compatibility_date": "2026-12-25",
-  "containers": [
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Every request, including the page itself, must pass the login check first.
+    "run_worker_first": true
+  },
+  "d1_databases": [
     {
-      "class_name": "AppContainer",
-      "image": "./Dockerfile",
-      "max_instances": 1
+      "binding": "DB",
+      "database_name": "ai-ind-db",
+      "database_id": "63dda16a-ccda-4320-b15b-9e438484b900"
     }
   ],
-  "durable_objects": {
-    "bindings": [
-      { "class_name": "AppContainer", "name": "APP_CONTAINER" }
-    ]
-  },
+  "observability": { "enabled": true },
+  // v1 created the old container class; v2 removes it. Both entries must stay.
   "migrations": [
-    { "new_sqlite_classes": ["AppContainer"], "tag": "v1" }
+    { "tag": "v1", "new_sqlite_classes": ["AppContainer"] },
+    { "tag": "v2", "deleted_classes": ["AppContainer"] }
   ]
 }
