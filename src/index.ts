@@ -1,5 +1,6 @@
 import { analyse, backtest, trackingDeviation, type ScanRow, type Style } from "./analysis.ts";
 import { isAuthorized } from "./auth.ts";
+import { NSE_SOURCE, dailyHistory, indexHistory } from "./nse.ts";
 import { COSTS, InputError, computePlan, parsePlan, positive } from "./plan.ts";
 import { round } from "./round.ts";
 import { closeTrade, insertTrade, listTrades } from "./trades.ts";
@@ -13,21 +14,24 @@ interface Env {
   APP_PASSWORD?: string;
 }
 
-// Free-plan Workers allow 50 outbound requests and 10 ms of CPU per call, so a scan is
-// served in pages. Callers follow next_offset until it is null.
-const SCAN_PAGE = 20;
+// Free-plan Workers allow 50 outbound requests and 10 ms of CPU per call, so a scan is served in
+// pages. Callers follow next_offset until it is null. A daily symbol costs up to 4 NSE requests.
+const SCAN_PAGE = { swing: 10, intraday: 20 };
 
-const SOURCE = "Yahoo Finance chart feed (unofficial)";
+// NSE publishes no intraday candles, so those still come from Yahoo.
+const YAHOO_SOURCE = "Yahoo Finance chart feed (unofficial)";
 
-// Each index ETF and a Yahoo ticker for its benchmark. A free proxy for premium/discount, NOT true
+const MONTHS: Record<string, number> = { "1d": 1, "5d": 1, "1mo": 1, "3mo": 3, "6mo": 6, "1y": 12, "2y": 24, "5y": 60 };
+
+// Each index ETF and the NSE index it tracks. A free proxy for premium/discount, NOT true
 // NAV: NSE/AMFI publish no free intraday iNAV feed. Includes dividend and tracking-error drift.
 const ETF_INDEX_MAP: Record<string, string> = {
-  NIFTYBEES: "^NSEI",
-  JUNIORBEES: "^NSMIDCP",
-  BANKBEES: "^NSEBANK",
-  ITBEES: "^CNXIT",
-  NIF100BEES: "^CNX100",
-  MID150BEES: "NIFTY_MIDCAP_150.NS",
+  NIFTYBEES: "Nifty 50",
+  JUNIORBEES: "Nifty Next 50",
+  BANKBEES: "Nifty Bank",
+  ITBEES: "Nifty IT",
+  NIF100BEES: "Nifty 100",
+  MID150BEES: "Nifty Midcap 150",
 };
 
 class HttpError extends Error {
@@ -54,13 +58,15 @@ async function readJson(request: Request): Promise<any> {
   }
 }
 
-async function quote(symbol: string, q: URLSearchParams) {
+async function quote(symbol: string, q: URLSearchParams, db: D1Database) {
   const period = q.get("period") ?? "5d";
   const interval = q.get("interval") ?? "5m";
   if (!["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y"].includes(period)) throw new HttpError(400, "Unsupported period");
   if (!["1m", "2m", "5m", "15m", "30m", "60m", "1d", "1wk"].includes(interval))
     throw new HttpError(400, "Unsupported interval");
-  const candles = await fetchHistory(nseTicker(symbol), period, interval);
+  const daily = interval === "1d" ? await dailyHistory(db, symbol, MONTHS[period]) : null;
+  let candles = daily ? daily.candles : await fetchHistory(nseTicker(symbol), period, interval);
+  if (daily && period.endsWith("d")) candles = candles.slice(-parseInt(period));
   if (!candles.length) throw new HttpError(404, "No market data returned for this symbol");
   const bars = candles.slice(-300).map((c) => ({
     time: c.time,
@@ -73,8 +79,9 @@ async function quote(symbol: string, q: URLSearchParams) {
   return {
     symbol: symbol.toUpperCase(),
     ticker: nseTicker(symbol),
-    source: SOURCE,
-    mode: "best-effort intraday / historical",
+    source: daily ? NSE_SOURCE : YAHOO_SOURCE,
+    mode: daily ? "daily, NSE" : "best-effort intraday",
+    warning: daily?.warnings.join(" ") || null,
     as_of: now(),
     last_bar: bars.at(-1)!.time,
     bars,
@@ -97,15 +104,23 @@ async function scan(q: URLSearchParams, db: D1Database) {
     symbols = universe.symbols.slice(0, limit);
   }
   symbols = symbols.slice(0, 500);
-  const page = symbols.slice(offset, offset + SCAN_PAGE);
+  const page = symbols.slice(offset, offset + SCAN_PAGE[style]);
 
-  const [period, interval] = style === "intraday" ? ["5d", "5m"] : ["6mo", "1d"];
+  const interval = style === "intraday" ? "5m" : "1d";
+  const warnings: string[] = [];
   const failures: { symbol: string; error: string }[] = [];
   const results: ScanRow[] = [];
   await Promise.all(
     page.map(async (symbol) => {
       try {
-        const row = analyse(symbol, await fetchHistory(nseTicker(symbol), period, interval), interval);
+        let candles;
+        if (style === "intraday") candles = await fetchHistory(nseTicker(symbol), "5d", interval);
+        else {
+          const daily = await dailyHistory(db, symbol, 6);
+          warnings.push(...daily.warnings.map((w) => `${symbol}: ${w}`));
+          candles = daily.candles;
+        }
+        const row = analyse(symbol, candles, interval);
         if (row) results.push(row);
       } catch (e) {
         failures.push({ symbol, error: (e as Error).message.slice(0, 160) });
@@ -125,10 +140,11 @@ async function scan(q: URLSearchParams, db: D1Database) {
     returned: results.length,
     results,
     failures,
-    source: SOURCE,
+    source: style === "intraday" ? YAHOO_SOURCE : NSE_SOURCE,
     as_of: now(),
     universe: "NIFTY 500 when no custom symbols supplied",
-    note: "Intraday quotes may be delayed, incomplete or rate-limited. Confirm with an authorized broker feed.",
+    warnings,
+    note: [...warnings, "Quotes may be delayed, incomplete or rate-limited. Confirm with an authorized broker feed."].join(" "),
   };
 }
 
@@ -160,34 +176,41 @@ async function openTrade(request: Request, db: D1Database) {
   return { id, status: "OPEN", quantity, message: "Paper trade recorded. No broker order was sent." };
 }
 
-async function runBacktest(symbol: string, q: URLSearchParams) {
+async function runBacktest(symbol: string, q: URLSearchParams, db: D1Database) {
   const period = q.get("period") ?? "1y";
   if (!["3mo", "6mo", "1y", "2y", "5y"].includes(period))
     throw new HttpError(400, "period must be 3mo, 6mo, 1y, 2y or 5y");
-  const candles = await fetchHistory(nseTicker(symbol), period, "1d");
+  const { candles, warnings } = await dailyHistory(db, symbol, MONTHS[period]);
   if (candles.length < 40) throw new HttpError(404, "Not enough historical data for backtest");
   return {
     symbol: symbol.toUpperCase(),
     strategy: "EMA 9/21 long-only crossover",
     period,
     ...backtest(candles),
+    source: NSE_SOURCE,
+    data_through: new Date(candles.at(-1)!.time * 1000).toISOString().slice(0, 10),
     as_of: now(),
-    caveat:
-      "Research-only close-to-close simulation; excludes slippage, costs, taxes, corporate actions and execution constraints. Not predictive.",
+    warnings,
+    caveat: [
+      ...warnings,
+      "Research-only close-to-close simulation; excludes slippage, costs, taxes, dividends and execution constraints. Not predictive.",
+    ].join(" "),
   };
 }
 
-async function etfPremiumDiscount(q: URLSearchParams) {
+async function etfPremiumDiscount(q: URLSearchParams, db: D1Database) {
   const window = intParam(q, "window", 10, 2);
   const failures: { symbol: string; error: string }[] = [];
   const rows = await Promise.all(
     Object.entries(ETF_INDEX_MAP).map(async ([symbol, benchmark]) => {
       try {
-        const [etf, index] = await Promise.all([
-          fetchHistory(nseTicker(symbol), "3mo", "1d"),
-          fetchHistory(benchmark, "3mo", "1d"),
+        // Closing prices only: both sides must be from the same published sessions.
+        const [{ candles: etf, warnings }, index] = await Promise.all([
+          dailyHistory(db, symbol, 3, false),
+          indexHistory(benchmark, 3),
         ]);
         const row = trackingDeviation(symbol, benchmark, etf, index, window);
+        if (row && warnings.length) return { ...row, warnings };
         if (!row) failures.push({ symbol, error: `Not enough overlapping price history with ${benchmark}` });
         return row;
       } catch (e) {
@@ -199,6 +222,7 @@ async function etfPremiumDiscount(q: URLSearchParams) {
   const ranked = rows.filter((r) => r !== null).sort((a, b) => a.tracking_zscore - b.tracking_zscore);
   return {
     as_of: now(),
+    source: "NSE bhavcopy and NSE index history",
     window_days: window,
     universe: Object.keys(ETF_INDEX_MAP),
     returned: ranked.length,
@@ -226,7 +250,8 @@ async function route(request: Request, env: Env): Promise<unknown> {
         risk_inr: 10,
         mode: "paper_only",
         timezone: "Asia/Kolkata",
-        data_provider: SOURCE,
+        data_provider: NSE_SOURCE,
+        intraday_provider: YAHOO_SOURCE,
         cost_assumptions: COSTS,
       };
     case "GET /api/universe": {
@@ -245,7 +270,7 @@ async function route(request: Request, env: Env): Promise<unknown> {
     case "POST /api/trades":
       return openTrade(request, env.DB);
     case "GET /api/etf/premium-discount":
-      return etfPremiumDiscount(q);
+      return etfPremiumDiscount(q, env.DB);
   }
 
   const withParam = endpoint.match(/^(GET \/api\/quote|GET \/api\/backtest)\/([^/]+)$/);
@@ -256,7 +281,7 @@ async function route(request: Request, env: Env): Promise<unknown> {
     } catch {
       throw new HttpError(400, "Invalid symbol");
     }
-    return withParam[1].endsWith("quote") ? quote(symbol, q) : runBacktest(symbol, q);
+    return withParam[1].endsWith("quote") ? quote(symbol, q, env.DB) : runBacktest(symbol, q, env.DB);
   }
   const closing = endpoint.match(/^POST \/api\/trades\/(\d+)\/close$/);
   if (closing) {
