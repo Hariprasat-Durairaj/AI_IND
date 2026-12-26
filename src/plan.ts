@@ -43,6 +43,21 @@ export function parsePlan(body: any): PlanInput {
   };
 }
 
+/** Estimated round-trip brokerage/STT/exchange/SEBI/GST/stamp charges for a buy at `entryValue` and sell at `exitValue`. */
+function estimateCharges(entryValue: number, exitValue: number): number {
+  const turnover = entryValue + exitValue;
+  const brokerage = Math.min(COSTS.brokerage_per_order * 2, turnover * 0.0003);
+  const exchange = turnover * COSTS.exchange_txn;
+  return (
+    brokerage +
+    exchange +
+    turnover * COSTS.sebi_turnover +
+    exitValue * COSTS.stt_sell_intraday +
+    entryValue * COSTS.stamp_buy +
+    (brokerage + exchange) * COSTS.gst
+  );
+}
+
 export function computePlan(req: PlanInput) {
   const riskCash = (req.capital * req.risk_pct) / 100;
   const perShare = req.entry - req.stop;
@@ -51,16 +66,9 @@ export function computePlan(req: PlanInput) {
   const risk = quantity * perShare;
   const target = req.target ?? req.entry + perShare * 2;
 
-  const turnover = gross * 2;
-  const brokerage = Math.min(COSTS.brokerage_per_order * 2, turnover * 0.0003);
-  const exchange = turnover * COSTS.exchange_txn;
-  const charges =
-    brokerage +
-    exchange +
-    turnover * COSTS.sebi_turnover +
-    gross * COSTS.stt_sell_intraday +
-    gross * COSTS.stamp_buy +
-    (brokerage + exchange) * COSTS.gst;
+  const charges = estimateCharges(gross, gross);
+  const grossProfitAtTarget = quantity * (target - req.entry);
+  const chargesAtTarget = estimateCharges(gross, quantity * target);
 
   return {
     symbol: req.symbol.toUpperCase(),
@@ -77,6 +85,9 @@ export function computePlan(req: PlanInput) {
     reward_risk: round((target - req.entry) / perShare),
     estimated_round_trip_costs_inr: round(charges),
     estimated_net_risk_inr: round(risk + charges),
+    gross_profit_at_target_inr: round(grossProfitAtTarget),
+    estimated_costs_at_target_inr: round(chargesAtTarget),
+    estimated_net_profit_at_target_inr: round(grossProfitAtTarget - chargesAtTarget),
     feasible: quantity > 0 && risk + charges <= riskCash,
     cost_model: "Illustrative estimate; broker and current statutory rates vary",
   };
