@@ -4014,7 +4014,10 @@
         "estimated_round_trip_costs_inr": 16.26,
         "estimated_net_risk_inr": 1247.46,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1533.6,
+        "estimated_costs_at_target_inr": 17.24,
+        "estimated_net_profit_at_target_inr": 1516.36
       }
     ],
     [
@@ -4042,7 +4045,10 @@
         "estimated_round_trip_costs_inr": 0.47,
         "estimated_net_risk_inr": 82.1,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 163.26,
+        "estimated_costs_at_target_inr": 0.57,
+        "estimated_net_profit_at_target_inr": 162.69
       }
     ],
     [
@@ -4070,7 +4076,10 @@
         "estimated_round_trip_costs_inr": 16.44,
         "estimated_net_risk_inr": 2464.44,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1551.2,
+        "estimated_costs_at_target_inr": 17.44,
+        "estimated_net_profit_at_target_inr": 1533.76
       }
     ],
     [
@@ -4098,7 +4107,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4126,7 +4138,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4154,7 +4169,10 @@
         "estimated_round_trip_costs_inr": 9.18,
         "estimated_net_risk_inr": 1227.93,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 866.1,
+        "estimated_costs_at_target_inr": 9.74,
+        "estimated_net_profit_at_target_inr": 856.36
       }
     ],
     [
@@ -4182,7 +4200,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4210,7 +4231,10 @@
         "estimated_round_trip_costs_inr": 1.23,
         "estimated_net_risk_inr": 199.15,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 395.84,
+        "estimated_costs_at_target_inr": 1.49,
+        "estimated_net_profit_at_target_inr": 394.35
       }
     ],
     [
@@ -4238,7 +4262,10 @@
         "estimated_round_trip_costs_inr": 3.27,
         "estimated_net_risk_inr": 194.77,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 308.1,
+        "estimated_costs_at_target_inr": 3.46,
+        "estimated_net_profit_at_target_inr": 304.64
       }
     ],
     [
@@ -4266,7 +4293,10 @@
         "estimated_round_trip_costs_inr": 8.67,
         "estimated_net_risk_inr": 611.65,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 818.02,
+        "estimated_costs_at_target_inr": 9.19,
+        "estimated_net_profit_at_target_inr": 808.83
       }
     ],
     [
@@ -4294,7 +4324,10 @@
         "estimated_round_trip_costs_inr": 4.03,
         "estimated_net_risk_inr": 193.93,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 379.8,
+        "estimated_costs_at_target_inr": 4.27,
+        "estimated_net_profit_at_target_inr": 375.53
       }
     ],
     [
@@ -4322,7 +4355,10 @@
         "estimated_round_trip_costs_inr": 15.5,
         "estimated_net_risk_inr": 2414.59,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1461.65,
+        "estimated_costs_at_target_inr": 16.43,
+        "estimated_net_profit_at_target_inr": 1445.22
       }
     ],
     [
@@ -4350,7 +4386,10 @@
         "estimated_round_trip_costs_inr": 60.72,
         "estimated_net_risk_inr": 2521.75,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 4922.06,
+        "estimated_costs_at_target_inr": 63.87,
+        "estimated_net_profit_at_target_inr": 4858.19
       }
     ],
     [
@@ -4378,7 +4417,10 @@
         "estimated_round_trip_costs_inr": 7.48,
         "estimated_net_risk_inr": 1225.15,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 705.22,
+        "estimated_costs_at_target_inr": 7.93,
+        "estimated_net_profit_at_target_inr": 697.29
       }
     ],
     [
@@ -4406,7 +4448,10 @@
         "estimated_round_trip_costs_inr": 0.07,
         "estimated_net_risk_inr": 1.66,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 6.65,
+        "estimated_costs_at_target_inr": 0.07,
+        "estimated_net_profit_at_target_inr": 6.58
       }
     ],
     [
@@ -4434,7 +4479,10 @@
         "estimated_round_trip_costs_inr": 0.22,
         "estimated_net_risk_inr": 6.68,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 12.92,
+        "estimated_costs_at_target_inr": 0.23,
+        "estimated_net_profit_at_target_inr": 12.69
       }
     ],
     [
@@ -4462,7 +4510,10 @@
         "estimated_round_trip_costs_inr": 6.87,
         "estimated_net_risk_inr": 1239.12,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 648.15,
+        "estimated_costs_at_target_inr": 7.29,
+        "estimated_net_profit_at_target_inr": 640.86
       }
     ],
     [
@@ -4490,7 +4541,10 @@
         "estimated_round_trip_costs_inr": 1.27,
         "estimated_net_risk_inr": 100.12,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 197.7,
+        "estimated_costs_at_target_inr": 1.4,
+        "estimated_net_profit_at_target_inr": 196.3
       }
     ],
     [
@@ -4518,7 +4572,10 @@
         "estimated_round_trip_costs_inr": 0.46,
         "estimated_net_risk_inr": 71.56,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 142.2,
+        "estimated_costs_at_target_inr": 0.55,
+        "estimated_net_profit_at_target_inr": 141.65
       }
     ],
     [
@@ -4546,7 +4603,10 @@
         "estimated_round_trip_costs_inr": 0.54,
         "estimated_net_risk_inr": 87.14,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 51.06,
+        "estimated_costs_at_target_inr": 0.57,
+        "estimated_net_profit_at_target_inr": 50.49
       }
     ],
     [
@@ -4574,7 +4634,10 @@
         "estimated_round_trip_costs_inr": 22.62,
         "estimated_net_risk_inr": 2476.82,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 4908.4,
+        "estimated_costs_at_target_inr": 25.76,
+        "estimated_net_profit_at_target_inr": 4882.64
       }
     ],
     [
@@ -4602,7 +4665,10 @@
         "estimated_round_trip_costs_inr": 1.64,
         "estimated_net_risk_inr": 95.24,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 187.2,
+        "estimated_costs_at_target_inr": 1.76,
+        "estimated_net_profit_at_target_inr": 185.44
       }
     ],
     [
@@ -4630,7 +4696,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4658,7 +4727,10 @@
         "estimated_round_trip_costs_inr": 19.79,
         "estimated_net_risk_inr": 2459.78,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1866.51,
+        "estimated_costs_at_target_inr": 20.98,
+        "estimated_net_profit_at_target_inr": 1845.53
       }
     ],
     [
@@ -4686,7 +4758,10 @@
         "estimated_round_trip_costs_inr": 0.47,
         "estimated_net_risk_inr": 83.47,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 44.44,
+        "estimated_costs_at_target_inr": 0.5,
+        "estimated_net_profit_at_target_inr": 43.94
       }
     ],
     [
@@ -4714,7 +4789,10 @@
         "estimated_round_trip_costs_inr": 10.62,
         "estimated_net_risk_inr": 1237.23,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1001.91,
+        "estimated_costs_at_target_inr": 11.26,
+        "estimated_net_profit_at_target_inr": 990.65
       }
     ],
     [
@@ -4742,7 +4820,10 @@
         "estimated_round_trip_costs_inr": 0.56,
         "estimated_net_risk_inr": 99.62,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 198.12,
+        "estimated_costs_at_target_inr": 0.69,
+        "estimated_net_profit_at_target_inr": 197.43
       }
     ],
     [
@@ -4770,7 +4851,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4798,7 +4882,10 @@
         "estimated_round_trip_costs_inr": 3.12,
         "estimated_net_risk_inr": 100.8,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 294.14,
+        "estimated_costs_at_target_inr": 3.31,
+        "estimated_net_profit_at_target_inr": 290.83
       }
     ],
     [
@@ -4826,7 +4913,10 @@
         "estimated_round_trip_costs_inr": 9.99,
         "estimated_net_risk_inr": 209.64,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 399.3,
+        "estimated_costs_at_target_inr": 10.25,
+        "estimated_net_profit_at_target_inr": 389.05
       }
     ],
     [
@@ -4854,7 +4944,10 @@
         "estimated_round_trip_costs_inr": 2.2,
         "estimated_net_risk_inr": 50.3,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 96.2,
+        "estimated_costs_at_target_inr": 2.26,
+        "estimated_net_profit_at_target_inr": 93.94
       }
     ],
     [
@@ -4882,7 +4975,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -4910,7 +5006,10 @@
         "estimated_round_trip_costs_inr": 0.24,
         "estimated_net_risk_inr": 29.2,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 57.92,
+        "estimated_costs_at_target_inr": 0.28,
+        "estimated_net_profit_at_target_inr": 57.64
       }
     ],
     [
@@ -4938,7 +5037,10 @@
         "estimated_round_trip_costs_inr": 35.5,
         "estimated_net_risk_inr": 1268.69,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 2466.38,
+        "estimated_costs_at_target_inr": 37.08,
+        "estimated_net_profit_at_target_inr": 2429.3
       }
     ],
     [
@@ -4966,7 +5068,10 @@
         "estimated_round_trip_costs_inr": 24.15,
         "estimated_net_risk_inr": 636.57,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1224.84,
+        "estimated_costs_at_target_inr": 24.94,
+        "estimated_net_profit_at_target_inr": 1199.9
       }
     ],
     [
@@ -4994,7 +5099,10 @@
         "estimated_round_trip_costs_inr": 6.41,
         "estimated_net_risk_inr": 103.34,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 193.86,
+        "estimated_costs_at_target_inr": 6.54,
+        "estimated_net_profit_at_target_inr": 187.32
       }
     ],
     [
@@ -5022,7 +5130,10 @@
         "estimated_round_trip_costs_inr": 10.8,
         "estimated_net_risk_inr": 609.66,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1018.8,
+        "estimated_costs_at_target_inr": 11.45,
+        "estimated_net_profit_at_target_inr": 1007.35
       }
     ],
     [
@@ -5050,7 +5161,10 @@
         "estimated_round_trip_costs_inr": 0.95,
         "estimated_net_risk_inr": 77.72,
         "feasible": true,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 89.34,
+        "estimated_costs_at_target_inr": 1.0,
+        "estimated_net_profit_at_target_inr": 88.34
       }
     ],
     [
@@ -5078,7 +5192,10 @@
         "estimated_round_trip_costs_inr": 0.0,
         "estimated_net_risk_inr": 0.0,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 0.0,
+        "estimated_costs_at_target_inr": 0.0,
+        "estimated_net_profit_at_target_inr": 0.0
       }
     ],
     [
@@ -5106,7 +5223,10 @@
         "estimated_round_trip_costs_inr": 13.11,
         "estimated_net_risk_inr": 2473.24,
         "feasible": false,
-        "cost_model": "Illustrative estimate; broker and current statutory rates vary"
+        "cost_model": "Illustrative estimate; broker and current statutory rates vary",
+        "gross_profit_at_target_inr": 1236.06,
+        "estimated_costs_at_target_inr": 13.9,
+        "estimated_net_profit_at_target_inr": 1222.16
       }
     ]
   ]

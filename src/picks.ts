@@ -124,6 +124,8 @@ export async function buildPicks(
         quantity: plan.quantity,
         position_value: plan.position_value,
         risk_at_stop: plan.risk_at_stop,
+        gross_profit_at_target_inr: plan.gross_profit_at_target_inr,
+        estimated_net_profit_at_target_inr: plan.estimated_net_profit_at_target_inr,
         feasible: plan.feasible,
         bar_time: row.bar_time,
         interval: row.interval,
