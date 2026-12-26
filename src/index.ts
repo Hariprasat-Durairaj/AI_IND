@@ -2,6 +2,7 @@ import { analyse, backtest, trackingDeviation, type ScanRow, type Style } from "
 import { isAuthorized } from "./auth.ts";
 import { buildStep, readForecast } from "./forecast-store.ts";
 import { NSE_SOURCE, dailyHistory, indexHistory } from "./nse.ts";
+import { buildPicks } from "./picks.ts";
 import { COSTS, InputError, computePlan, parsePlan, positive } from "./plan.ts";
 import { backtestForecast, forecastPrice } from "./predict.ts";
 import { round } from "./round.ts";
@@ -150,6 +151,14 @@ async function scan(q: URLSearchParams, db: D1Database) {
   };
 }
 
+async function stockPicker(q: URLSearchParams, db: D1Database) {
+  const scanResult = await scan(q, db);
+  const capital = positive({ capital: q.has("capital") ? Number(q.get("capital")) : undefined }, "capital", 500);
+  const risk_pct = positive({ risk_pct: q.has("risk_pct") ? Number(q.get("risk_pct")) : undefined }, "risk_pct", 2);
+  const openTrades = (await listTrades(db)) as any[];
+  return buildPicks(scanResult, openTrades, db, capital, risk_pct);
+}
+
 async function openTrade(request: Request, db: D1Database) {
   const body = await readJson(request);
   const req = parsePlan(body);
@@ -292,6 +301,8 @@ async function route(request: Request, env: Env): Promise<unknown> {
     }
     case "GET /api/scan":
       return scan(q, env.DB);
+    case "GET /api/picks":
+      return stockPicker(q, env.DB);
     case "POST /api/plan": {
       const req = parsePlan(await readJson(request));
       if (req.stop >= req.entry) throw new HttpError(400, "For a long-only BUY plan, stop must be below entry");
