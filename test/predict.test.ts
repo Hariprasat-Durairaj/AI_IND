@@ -22,6 +22,22 @@ test("an uptrend forecasts a higher median further out, with a wider band", () =
   assert.ok(f.bands.every((b) => b.low <= b.median && b.median <= b.high));
 });
 
+test("an uptrend scores a higher bullish probability than bearish, with targets and invalidation levels", () => {
+  const f = forecastPrice(makeCandles(120), [1, 5, 10], 80);
+  const [bull, bear, sideways] = f.scenarios;
+  assert.equal(bull.label, "Bullish");
+  assert.equal(bear.label, "Bearish");
+  assert.equal(sideways.label, "Sideways");
+  assert.ok(bull.probability_pct > bear.probability_pct);
+  assert.ok(bull.target! > bear.target!);
+  assert.equal(bull.target, f.bands.at(-1)!.high);
+  assert.equal(bear.target, f.bands.at(-1)!.low);
+  assert.equal(bull.invalidation, f.bands[0].low);
+  assert.equal(bear.invalidation, f.bands[0].high);
+  const total = f.scenarios.reduce((sum, s) => sum + s.probability_pct, 0);
+  assert.ok(Math.abs(total - 100) < 1);
+});
+
 test("a wider confidence band is never narrower", () => {
   const candles = makeCandles(120);
   const narrow = forecastPrice(candles, [5], 50).bands[0];

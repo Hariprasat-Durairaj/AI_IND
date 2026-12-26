@@ -44,6 +44,14 @@ export interface ForecastBand {
   high: number;
 }
 
+export interface Scenario {
+  label: "Bullish" | "Bearish" | "Sideways";
+  probability_pct: number;
+  horizon_sessions: number;
+  target: number | null;
+  invalidation: number | null;
+}
+
 export interface Forecast {
   last_close: number;
   last_date: string;
@@ -52,6 +60,40 @@ export interface Forecast {
   lookback_sessions: number;
   confidence_pct: number;
   bands: ForecastBand[];
+  scenarios: Scenario[];
+}
+
+/** Standard normal CDF via the Abramowitz & Stegun erf approximation (max error ~1.5e-7). */
+function normalCdf(x: number): number {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x) / Math.SQRT2;
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const t = 1 / (1 + p * ax);
+  const erf = 1 - (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-ax * ax);
+  return 0.5 * (1 + sign * erf);
+}
+
+/**
+ * Splits the longest horizon's projected return into bullish, bearish and sideways
+ * probability mass (sideways = within half a volatility band of flat), carrying that
+ * band's edges as rough targets and the nearest horizon's edges as invalidation levels.
+ * Same random-walk assumption as the bands above: a read on past drift/volatility, not a
+ * prediction of news or events.
+ */
+function buildScenarios(drift: number, vol: number, bands: ForecastBand[]): Scenario[] {
+  if (!bands.length || vol <= 0) return [];
+  const near = bands[0];
+  const far = bands.at(-1)!;
+  const spread = (drift * far.horizon_sessions) / (vol * Math.sqrt(far.horizon_sessions));
+  const half = 0.5;
+  const pBull = 1 - normalCdf(half - spread);
+  const pBear = normalCdf(-half - spread);
+  const pSide = Math.max(0, 1 - pBull - pBear);
+  return [
+    { label: "Bullish", probability_pct: round(100 * pBull, 1), horizon_sessions: far.horizon_sessions, target: far.high, invalidation: near.low },
+    { label: "Bearish", probability_pct: round(100 * pBear, 1), horizon_sessions: far.horizon_sessions, target: far.low, invalidation: near.high },
+    { label: "Sideways", probability_pct: round(100 * pSide, 1), horizon_sessions: near.horizon_sessions, target: null, invalidation: null },
+  ];
 }
 
 /**
@@ -85,6 +127,7 @@ export function forecastPrice(candles: Candle[], horizons: number[], confidenceP
     lookback_sessions: returns.length,
     confidence_pct: confidencePct,
     bands,
+    scenarios: buildScenarios(drift, vol, bands),
   };
 }
 

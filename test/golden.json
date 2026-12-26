@@ -3821,16 +3821,24 @@
   "scan": {
     "UPONLY": {
       "symbol": "UPONLY",
-      "price": 223.0,
+      "price": 223,
       "change_pct": 0.45,
       "rsi": 50,
-      "atr": 1.0,
+      "atr": 1,
       "volume_ratio": 0,
       "score": 73,
+      "signals": {
+        "trend": true,
+        "breakout": true,
+        "rsi": false,
+        "volume": false,
+        "above_ema9": true
+      },
+      "bullish_signal_count": 3,
       "setup": "Breakout",
       "signal": "BUY",
-      "ema9": 219.0,
-      "ema21": 213.0,
+      "ema9": 219,
+      "ema21": 213,
       "bar_time": "2026-12-24T00:00:00+05:30",
       "interval": "1d"
     },
@@ -3842,6 +3850,14 @@
       "atr": 48.5,
       "volume_ratio": 0.18,
       "score": 60,
+      "signals": {
+        "trend": true,
+        "breakout": false,
+        "rsi": true,
+        "volume": false,
+        "above_ema9": true
+      },
+      "bullish_signal_count": 3,
       "setup": "Trend continuation",
       "signal": "BUY",
       "ema9": 1724.58,
@@ -3857,6 +3873,14 @@
       "atr": 28.49,
       "volume_ratio": 0.29,
       "score": 0,
+      "signals": {
+        "trend": false,
+        "breakout": false,
+        "rsi": false,
+        "volume": false,
+        "above_ema9": false
+      },
+      "bullish_signal_count": 0,
       "setup": "Oversold bounce watch",
       "signal": "WATCH",
       "ema9": 1084.79,
@@ -3872,6 +3896,14 @@
       "atr": 11.73,
       "volume_ratio": 0.27,
       "score": 0,
+      "signals": {
+        "trend": false,
+        "breakout": false,
+        "rsi": false,
+        "volume": false,
+        "above_ema9": false
+      },
+      "bullish_signal_count": 0,
       "setup": "Oversold bounce watch",
       "signal": "WATCH",
       "ema9": 435.25,
