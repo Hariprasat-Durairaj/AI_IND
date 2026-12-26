@@ -24,6 +24,14 @@ export function analyse(symbol: string, d: Candle[], interval: string) {
   const trend = e9 > e21;
   const breakout = price > recentHigh;
 
+  const signals = {
+    trend: trend,
+    breakout: breakout,
+    rsi: r >= 52 && r <= 70,
+    volume: vr >= 1.1,
+    above_ema9: price > e9,
+  };
+  const bullish_signal_count = Object.values(signals).filter(Boolean).length;
   const score =
     (trend ? 30 : 0) +
     (breakout ? 25 : 0) +
@@ -46,6 +54,8 @@ export function analyse(symbol: string, d: Candle[], interval: string) {
     atr: round(a),
     volume_ratio: round(vr),
     score,
+    signals,
+    bullish_signal_count,
     setup,
     signal: score >= 55 && trend ? "BUY" : "WATCH",
     ema9: round(e9),
