@@ -3,6 +3,7 @@ import { isAuthorized } from "./auth.ts";
 import { buildStep, readForecast } from "./forecast-store.ts";
 import { NSE_SOURCE, dailyHistory, indexHistory } from "./nse.ts";
 import { COSTS, InputError, computePlan, parsePlan, positive } from "./plan.ts";
+import { backtestForecast, forecastPrice } from "./predict.ts";
 import { round } from "./round.ts";
 import { closeTrade, insertTrade, listTrades } from "./trades.ts";
 import { getUniverse } from "./universe.ts";
@@ -199,6 +200,36 @@ async function runBacktest(symbol: string, q: URLSearchParams, db: D1Database) {
   };
 }
 
+const FORECAST_HORIZONS = [1, 5, 10];
+
+async function predictPrice(symbol: string, q: URLSearchParams, db: D1Database) {
+  const period = q.get("period") ?? "1y";
+  if (!["6mo", "1y", "2y", "5y"].includes(period)) throw new HttpError(400, "period must be 6mo, 1y, 2y or 5y");
+  const confidence = intParam(q, "confidence", 80, 50);
+  if (confidence >= 100) throw new HttpError(422, "confidence must be below 100");
+  const { candles, warnings } = await dailyHistory(db, symbol, MONTHS[period]);
+  if (candles.length < 90) throw new HttpError(404, "Not enough historical data for a forecast (need at least 90 sessions)");
+
+  const forecast = forecastPrice(candles, FORECAST_HORIZONS, confidence);
+  forecast.last_date = new Date(candles.at(-1)!.time * 1000).toISOString().slice(0, 10);
+  const accuracy = FORECAST_HORIZONS.map((h) => backtestForecast(candles, h, confidence)).filter((a) => a !== null);
+
+  return {
+    symbol: symbol.toUpperCase(),
+    source: NSE_SOURCE,
+    method: "Random walk with drift: trailing 60-session mean daily return and volatility, projected forward and widened by the square root of time.",
+    period,
+    as_of: now(),
+    ...forecast,
+    accuracy,
+    warnings,
+    caveat: [
+      ...warnings,
+      "Educational projection of past price behaviour only. It ignores news, earnings, corporate actions and market-wide events, cannot foresee them, and is not investment advice. The accuracy figures show how this same method has fared on this stock's own history, not a guarantee for the future. No order can be placed from this feature.",
+    ].join(" "),
+  };
+}
+
 async function etfPremiumDiscount(q: URLSearchParams, db: D1Database) {
   const window = intParam(q, "window", 10, 2);
   const failures: { symbol: string; error: string }[] = [];
@@ -278,7 +309,7 @@ async function route(request: Request, env: Env): Promise<unknown> {
       return etfPremiumDiscount(q, env.DB);
   }
 
-  const withParam = endpoint.match(/^(GET \/api\/quote|GET \/api\/backtest)\/([^/]+)$/);
+  const withParam = endpoint.match(/^(GET \/api\/quote|GET \/api\/backtest|GET \/api\/predict)\/([^/]+)$/);
   if (withParam) {
     let symbol: string;
     try {
@@ -286,7 +317,9 @@ async function route(request: Request, env: Env): Promise<unknown> {
     } catch {
       throw new HttpError(400, "Invalid symbol");
     }
-    return withParam[1].endsWith("quote") ? quote(symbol, q, env.DB) : runBacktest(symbol, q, env.DB);
+    if (withParam[1].endsWith("quote")) return quote(symbol, q, env.DB);
+    if (withParam[1].endsWith("backtest")) return runBacktest(symbol, q, env.DB);
+    return predictPrice(symbol, q, env.DB);
   }
   const closing = endpoint.match(/^POST \/api\/trades\/(\d+)\/close$/);
   if (closing) {
