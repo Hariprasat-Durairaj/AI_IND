@@ -67,8 +67,15 @@ export function backtest(d: Candle[]) {
   let equity = 1;
   let peak = 1;
   let drawdown = 0;
+  const signalDates: { date: string; reason: string }[] = [];
   for (let i = 1; i < closes.length; i++) {
-    if (long[i] && !long[i - 1]) signals++;
+    if (long[i] && !long[i - 1]) {
+      signals++;
+      signalDates.push({
+        date: istIso(d[i].time, true).slice(0, 10),
+        reason: `EMA9 (₹${round(e9[i])}) crossed above EMA21 (₹${round(e21[i])}) at close ₹${round(closes[i])}, turning the trend bullish.`,
+      });
+    }
     // Yesterday's signal earns today's return, so the test never looks ahead.
     const ret = long[i - 1] ? closes[i] / closes[i - 1] - 1 : 0;
     if (ret > 0) profitableDays++;
@@ -79,6 +86,7 @@ export function backtest(d: Candle[]) {
   return {
     bars: d.length,
     signals,
+    signal_dates: signalDates,
     strategy_return_pct: round((equity - 1) * 100),
     buy_hold_return_pct: round((closes.at(-1)! / closes[0] - 1) * 100),
     max_drawdown_pct: round(drawdown * 100),
